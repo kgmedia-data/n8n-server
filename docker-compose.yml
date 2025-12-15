@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  n8n:
+    build: .
+    restart: always
+    ports:
+      - 5678:5678
+    environment:
+      - N8N_HOST=${N8N_HOST}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL}
+      - WEBHOOK_URL=${WEBHOOK_URL}
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
+      - DB_TYPE=sqlite # using SQLite for staging
+      - N8N_BASIC_AUTH_ACTIVE=${N8N_BASIC_AUTH_ACTIVE}
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+      - GOOGLE_STORAGE_PROJECT_ID=${GOOGLE_STORAGE_PROJECT_ID}
+      - GOOGLE_STORAGE_BUCKET_ID=${GOOGLE_STORAGE_BUCKET_ID}
+      - EPAPER_SOCKS5_PROXY=${EPAPER_SOCKS5_PROXY}
+      - BROWSERLESS_TOKEN=${BROWSERLESS_TOKEN}
+      - GCP_SA_KEY=${GCP_SA_KEY}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./scripts:/app/scripts
+
+volumes:
+  n8n_data:
