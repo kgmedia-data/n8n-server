@@ -1,0 +1,50 @@
+name: N8N-SERVER-STAG
+
+on:
+  # push:
+  #   tags:
+  #     - 'stag-*'
+  workflow_dispatch:
+
+env:
+    SSH_USER: ubuntu
+    DEPLOY_PATH: /home/ubuntu/n8n-stag
+    EC2_IP: ${{ secrets.N8N_EC2_IP }}
+    SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+    N8N_HOST: ${{ secrets.N8N_EC2_IP }}
+    N8N_USER: ${{ secrets.N8N_STAGING_USER }}
+    N8N_PASSWORD: ${{ secrets.N8N_STAGING_PASSWORD }}
+    N8N_PROTOCOL: http
+    GENERIC_TIMEZONE: Asia/Jakarta
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      # --- 1. Copy Script to EC2 ---
+      - name: Copy Deployment Script
+        uses: appleboy/scp-action@v1.0.7
+        with:
+          host: ${{ env.EC2_IP }}
+          username: ${{ env.SSH_USER }}
+          key: ${{ env.SSH_KEY }}
+          source: "run.sh"
+          target: "/tmp/"
+
+      # --- 2. Run Script in EC2 via SSH ---
+      - name: Execute Deployment Script
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host: ${{ env.EC2_IP }}
+          username: ${{ env.SSH_USER }}
+          key: ${{ env.SSH_KEY }}
+          script: |
+            # Move script from /tmp to deployment directory
+            mv /tmp/run.sh /home/ubuntu/run.sh
+            chmod +x /home/ubuntu/run.sh
+            
+            # Run script
+            /home/ubuntu/run.sh
