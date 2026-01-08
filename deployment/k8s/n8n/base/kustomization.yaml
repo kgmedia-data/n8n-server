@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: n8n
+
+labels:
+  - includeSelectors: true
+    pairs:
+      project: n8n
+
+resources:
+  # - pvc-n8n.yaml
+  - pvc-postgres.yaml
+  - cm-postgres-init.yaml
+  - sc-postgres.yaml
+  # - dp-n8n.yaml
+  - dp-postgres.yaml
+  # - service.yaml

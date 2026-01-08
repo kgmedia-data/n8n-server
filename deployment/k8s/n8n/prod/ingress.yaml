@@ -1,0 +1,26 @@
+# Reference:
+# https://medium.com/@glen.yu/nginx-ingress-or-gke-ingress-d87dd9db504c
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: n8n-ing
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+    cert-manager.io/cluster-issuer: letsencrypt-production
+spec:
+  tls:
+    - hosts:
+        - aiml.oval.id
+      secretName: kgm-tls
+  rules:
+    - host: "aiml.oval.id"
+      http:
+        paths:
+          - path: /n8n/(.+)
+            pathType: Prefix
+            backend:
+              service:
+                name: "n8n-svc"
+                port:
+                  number: 5678
